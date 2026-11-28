@@ -5,19 +5,18 @@ using System;
 
 namespace Client.Ideas;
 
-// the idea being built by the create-idea wizard; kept in DI so it survives
-// the navigation between /ideas/create and /ideas/create/review
 public class IdeaDraft
 {
-    public static readonly IReadOnlyList<(string Name, string Icon)> Types =
+    public static readonly IReadOnlyList<(string Name, string PanelName, string Icon)> Types =
     [
-        ("Бизнес", "store"),
-        ("Бранд", "branding_watermark"),
-        ("Стартап", "rocket_launch"),
-        ("Продукт", "inventory_2"),
-        ("Услуга", "handshake"),
-        ("Приложение", "apps"),
+        ("Business","Бизнес", "store"),
+        ("Brand", "Бранд", "branding_watermark"),
+        ("Startup", "Стартап","rocket_launch"),
+        ("Product", "Продукт","inventory_2"),
+        ("Service", "Услуга","handshake"),
+        ("Application", "Приложение","apps"),
     ];
+
 
     public static readonly IReadOnlyList<string> Industries =
     [
