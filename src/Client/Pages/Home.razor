@@ -2,6 +2,7 @@
 @layout AccountLayout
 @attribute [Authorize]
 @inherits IdeaBoardPage
+@inject IdentityClient Auth
 @* Dashboard for signed-in users: totals, the analyses running right now and the latest ideas.
    Updates itself when a module or an analysis finishes (IdeaBoardPage). *@
 
@@ -272,13 +273,19 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // the token only carries the e-mail; greet with the part before the @
+        // the token only carries the e-mail: greet with the part before the @ right away,
+        // then with the first name once the profile has loaded (if one is set)
         if (AuthState is not null)
         {
             var email = (await AuthState).User.Identity?.Name;
             userName = email?.Split('@')[0] is { Length: > 0 } local ? local : null;
         }
+
+        var profileTask = Auth.GetProfileAsync();      // in parallel with the idea board
         await base.OnInitializedAsync();
+
+        if (await profileTask is { FirstName: { Length: > 0 } firstName })
+            userName = firstName;
     }
 
     private static string Greeting() => DateTime.Now.Hour switch

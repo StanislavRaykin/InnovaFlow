@@ -87,9 +87,10 @@
             </div>
         </div>
 
-        @if (error != null)
+        <ValidationSummary class="text-sm text-red-400" />
+        @if ((error ?? ExternalErrorMessage) is { } shown)
         {
-            <p class="text-sm text-red-400" role="alert">@error</p>
+            <p class="text-sm text-red-400" role="alert">@shown</p>
         }
 
         <!-- Submit Button -->
@@ -161,6 +162,17 @@ type="button">
 
     [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
+
+    // set by Identity (external_failed, no_email) or Callback (1) when a Google/GitHub sign-in fails
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? ExternalError { get; set; }
+
+    private string? ExternalErrorMessage => ExternalError switch
+    {
+        null or "" => null,
+        "no_email" => "Профилът ви при доставчика няма имейл адрес. Използвайте друг начин за вход.",
+        _ => "Входът чрез външен профил не успя. Опитайте отново."
+    };
 
     private string IdentityUrl => Config["IdentityUrl"] ?? "";
     private string ExternalLoginUrl(string provider) =>

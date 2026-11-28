@@ -4,15 +4,15 @@ namespace Contracts.Identity;
 
 public class RegistrationRequest
 {
-    [Required]
+    [Required(ErrorMessage = "Името е задължително.")]
     public required string FullName { get; set; }
 
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "Имейлът е задължителен."), EmailAddress(ErrorMessage = "Невалиден имейл адрес.")]
     public required string Email { get; set; }
 
-    [Required, MinLength(8)]
+    [Required(ErrorMessage = "Паролата е задължителна."), MinLength(8, ErrorMessage = "Паролата трябва да съдържа минимум 8 символа.")]
     public required string Password { get; set; }
 
-    [Required, Compare(nameof(Password))]
+    [Required(ErrorMessage = "Потвърдете паролата."), Compare(nameof(Password), ErrorMessage = "Паролите не съвпадат.")]
     public required string ConfirmPassword { get; set; }
 }

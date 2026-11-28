@@ -4,9 +4,9 @@ namespace Contracts.Identity;
 
 public class LoginRequest
 {
-    [Required, EmailAddress]
+    [Required(ErrorMessage = "Имейлът е задължителен."), EmailAddress(ErrorMessage = "Невалиден имейл адрес.")]
     public required string Email { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Паролата е задължителна.")]
     public required string Password { get; set; }
 }
