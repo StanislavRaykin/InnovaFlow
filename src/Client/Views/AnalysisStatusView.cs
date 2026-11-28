@@ -3,6 +3,7 @@ namespace Client.Views;
 public sealed class AnalysisStatusView
 {
     public Guid Id { get; set; }
+    public Guid IdeaId { get; set; }
     public string Status { get; set; } = "Pending";      // Pending | Running | Completed | Failed
     public int? OverallScore { get; set; }               // null until Completed
     public int Total { get; set; }

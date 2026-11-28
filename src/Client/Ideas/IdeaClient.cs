@@ -18,6 +18,15 @@ public class IdeaClient(HttpClient http, IdeaDraft draft, ILogger<IdeaClient> lo
     public async Task<List<IdeaDto>> GetIdeasAsync(CancellationToken ct = default) =>
         await http.GetFromJsonAsync<List<IdeaDto>>("api/ideas", ct) ?? [];
 
+    /// <summary>One idea; null if it doesn't exist. Throws HttpRequestException on any other error.</summary>
+    public async Task<IdeaDto?> GetIdeaAsync(Guid id, CancellationToken ct = default)
+    {
+        using var res = await http.GetAsync($"api/ideas/{id}", ct);
+        if (res.StatusCode == HttpStatusCode.NotFound) return null;
+        res.EnsureSuccessStatusCode();
+        return await res.Content.ReadFromJsonAsync<IdeaDto>(ct);
+    }
+
     public async Task<IdeaCreatedResult> CreateIdeaAsync()
     {
         try

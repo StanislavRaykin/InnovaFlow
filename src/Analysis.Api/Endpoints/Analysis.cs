@@ -304,6 +304,7 @@ var list = AnalysisModules.All.Select(m => new
     return Results.Ok(new
     {
         analysis.Id,
+        analysis.IdeaId,
         Status = analysis.Status.ToString(),
         // set by the worker once every module has finished
         OverallScore = analysis.Status == AnalysisStatus.Completed ? Score100(analysis.OverallScore) : null,

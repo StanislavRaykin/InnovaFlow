@@ -1,3 +1,4 @@
+using Client.Ideas;
 using Client.Notifications;
 using Client.Views;
 using Contracts.Notifications;
@@ -10,10 +11,13 @@ namespace Client.Analyses;
 /// Live results of the analysis that's open, shared by all result tabs, so switching tabs keeps what has
 /// streamed so far. Scoped = app lifetime in WASM.
 /// </summary>
-public sealed class AnalysisLiveState(HubClient hubClient, AnalysisClient api, NotificationHubClient notifications) : IAsyncDisposable
+public sealed class AnalysisLiveState(HubClient hubClient, AnalysisClient api, IdeaClient ideas, NotificationHubClient notifications) : IAsyncDisposable
 {
     public Guid? AnalysisId { get; private set; }
     public AnalysisStatusView? Status { get; private set; }
+
+    /// <summary>Title of the analysed idea, shown above the tabs; null until loaded.</summary>
+    public string? IdeaTitle { get; private set; }
 
     public ModuleCard<MarketDraft> Market { get; } = new(id => api.GetMarketAsync(id));
     public ModuleCard<InnovationDraft> Innovation { get; } = new(id => api.GetInnovationAsync(id));
@@ -53,6 +57,7 @@ public sealed class AnalysisLiveState(HubClient hubClient, AnalysisClient api, N
 
         AnalysisId = id;
         Status = null;
+        IdeaTitle = null;
         foreach (var c in Cards.Values) c.Reset();
 
         return watching = StartWatchingAsync(id);
@@ -98,6 +103,22 @@ public sealed class AnalysisLiveState(HubClient hubClient, AnalysisClient api, N
         }
         Changed?.Invoke();
         LoadFinals();
+        if (IdeaTitle is null && Status is not null) _ = LoadIdeaTitleAsync(id.Value, Status.IdeaId);
+    }
+
+    private async Task LoadIdeaTitleAsync(Guid analysisId, Guid ideaId)
+    {
+        try
+        {
+            var idea = await ideas.GetIdeaAsync(ideaId);
+            if (AnalysisId != analysisId || idea is null) return;   // moved on meanwhile, or the idea is gone
+            IdeaTitle = idea.Title;
+            Changed?.Invoke();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            // the pages work without it; tried again on the next reconnect or status reload
+        }
     }
 
     private Task OnReconnected(string? _) => LoadStatusAsync();

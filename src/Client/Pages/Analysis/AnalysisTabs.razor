@@ -4,11 +4,23 @@
    signed-in user straight on to /home. AccountLayout owns the side nav now, and
    moving between sections goes through these tabs.
 
+   Also shows the analysed idea's title above the tabs (from the shared AnalysisLiveState).
 *@
+@using Client.Analyses
+@implements IDisposable
+@inject AnalysisLiveState Live
 
 <HeadContent>
     <link rel="stylesheet" href="css/analysis.css" />
 </HeadContent>
+
+@if (!string.IsNullOrWhiteSpace(Live.IdeaTitle))
+{
+    <p class="max-w-container-max mx-auto w-full flex items-center gap-xs font-body-md text-body-md text-on-surface-variant min-w-0" title="@Live.IdeaTitle">
+        <span class="material-symbols-outlined text-primary text-[18px] shrink-0">lightbulb</span>
+        <span class="truncate">@Live.IdeaTitle</span>
+    </p>
+}
 
 <nav class="flex gap-md mt-sm overflow-x-auto no-scrollbar max-w-container-max mx-auto w-full font-data-mono text-data-mono border-b border-surface-variant">
     @foreach (var (path, label) in Sections)
@@ -21,6 +33,13 @@
 
 @code {
     [Parameter, EditorRequired] public Guid AnalysisId { get; set; }
+
+    // the page re-renders on every change too, but Blazor skips this component unless its parameters change
+    protected override void OnInitialized() => Live.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Live.Changed -= OnChanged;
 
     private static readonly (string Path, string Label)[] Sections =
     [
