@@ -11,12 +11,12 @@ public class IdeaDraft
 {
     public static readonly IReadOnlyList<(string Name, string Icon)> Types =
     [
-        ("Business", "store"),
-        ("Brand", "branding_watermark"),
-        ("Startup", "rocket_launch"),
-        ("Product", "inventory_2"),
-        ("Service", "handshake"),
-        ("Application", "apps"),
+        ("Бизнес", "store"),
+        ("Бранд", "branding_watermark"),
+        ("Стартап", "rocket_launch"),
+        ("Продукт", "inventory_2"),
+        ("Услуга", "handshake"),
+        ("Приложение", "apps"),
     ];
 
     public static readonly IReadOnlyList<string> Industries =
